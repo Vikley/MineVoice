@@ -3,34 +3,146 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MineVoice - Proximidade</title>
+  <title>MineVoice - Chat de Voz Bedrock</title>
   <style>
-    body { font-family: sans-serif; background: #121212; color: white; text-align: center; padding: 20px; }
-    input { padding: 12px; font-size: 16px; border-radius: 8px; border: none; width: 80%; max-width: 300px; margin-bottom: 10px; }
-    button { padding: 15px 25px; font-size: 18px; border: none; border-radius: 12px; margin: 10px; cursor: pointer; font-weight: bold; }
-    #btnConectar { background: #2ecc71; color: black; }
-    #btnFalar { background: #3498db; color: white; width: 220px; height: 220px; border-radius: 50%; font-size: 22px; user-select: none; }
-    #btnFalar:active, #btnFalar.falando { background: #e74c3c; transform: scale(0.95); }
-    .controles { display: flex; justify-content: center; gap: 10px; margin-top: 20px; }
-    .btn-mute { background: #333; color: white; font-size: 14px; padding: 12px; }
-    .mutado { background: #c0392b !important; }
-    #status { color: #aaa; margin-top: 15px; font-size: 14px; }
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body {
+      background: #0d1317;
+      color: #e6f7f5;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #151f26;
+      border: 1px solid #264653;
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    h2 { color: #48cae4; margin-top: 0; letter-spacing: 1px; }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid #2a525e;
+      background: #0d1317;
+      color: white;
+      font-size: 15px;
+    }
+    input:focus { outline: none; border-color: #48cae4; }
+    .row-btns { display: flex; gap: 10px; }
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: #48cae4; color: #081c24; }
+    .btn-secondary { background: #2a9d8f; color: white; }
+    .btn-download {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      background: #1e2d38;
+      color: #48cae4;
+      border: 1px solid #48cae4;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+    #btnFalar {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #48cae4, #0096c7);
+      color: #081c24;
+      font-size: 19px;
+      margin: 15px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      box-shadow: 0 0 20px rgba(72, 202, 228, 0.3);
+    }
+    #btnFalar.falando {
+      background: radial-gradient(circle, #ff595e, #c9184a);
+      color: white;
+      transform: scale(0.95);
+    }
+    .controles { display: flex; gap: 8px; margin-top: 10px; }
+    .ctrl-btn { background: #1e2d38; color: white; font-size: 13px; padding: 10px; }
+    .ctrl-btn.ativo { background: #2a9d8f; }
+    .ctrl-btn.mutado { background: #d62828; }
+    .lista-jogadores {
+      max-height: 120px;
+      overflow-y: auto;
+      background: #0d1317;
+      border-radius: 10px;
+      padding: 8px;
+      margin-top: 12px;
+      text-align: left;
+      border: 1px solid #264653;
+    }
+    .jogador-item {
+      padding: 6px 8px;
+      border-bottom: 1px solid #1b2832;
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+    .falando-badge { color: #48cae4; font-weight: bold; }
+    #status { color: #8ecae6; font-size: 13px; margin-top: 10px; }
   </style>
 </head>
 <body>
-  <h2>🎙️ MineVoice</h2>
-  <div id="loginBox">
-    <input type="text" id="nickInput" placeholder="Seu Nick exato do Mine">
-    <br>
-    <button id="btnConectar" onclick="conectar()">Entrar na Voz</button>
+
+  <div class="card" id="loginBox">
+    <h2>🎙️ MineVoice</h2>
+    <input type="text" id="nickInput" placeholder="Seu Nick exato no Minecraft">
+    <input type="text" id="salaInput" placeholder="Código da Sala (ex: amigos123)">
+    <input type="password" id="senhaInput" placeholder="Senha da Sala">
+    <div class="row-btns">
+      <button class="btn-primary" onclick="entrarSala('entrar')">Entrar na Sala</button>
+      <button class="btn-secondary" onclick="entrarSala('criar')">Criar Sala</button>
+    </div>
+    <a href="/MineVoiceAddon.mcaddon" download="MineVoiceAddon.mcaddon" class="btn-download">
+      📥 Baixar Mod (.mcaddon)
+    </a>
   </div>
 
-  <div id="painelBox" style="display:none;">
+  <div class="card" id="painelBox" style="display:none;">
+    <h2 id="tituloSala">Sala</h2>
     <button id="btnFalar">SEGURE PARA FALAR</button>
+
     <div class="controles">
-      <button id="btnMuteEu" class="btn-mute" onclick="toggleMuteEu()">🎤 Meu Mic: ON</button>
-      <button id="btnMuteAmigos" class="btn-mute" onclick="toggleMuteAmigos()">🔊 Amigos: ON</button>
+      <button id="btnMuteEu" class="ctrl-btn" onclick="toggleMuteEu()">🔊 Mic: ON</button>
+      <button id="btnProximidade" class="ctrl-btn ativo" onclick="toggleProximidade()">👂 Prox: ON</button>
+      <button class="ctrl-btn mutado" onclick="sairSala()">❌ Sair</button>
     </div>
+
+    <div style="margin-top: 12px; text-align: left; font-size: 13px;">
+      <label>Volume dos Amigos: <span id="volTexto">100%</span></label>
+      <input type="range" id="volSlider" min="0" max="1" step="0.05" value="1" oninput="mudarVolume(this.value)">
+    </div>
+
+    <div class="lista-jogadores" id="listaJogadores">
+      <div style="color:#778da9; font-size:13px;">Carregando jogadores...</div>
+    </div>
+
     <p id="status">Aguardando posição no Minecraft...</p>
   </div>
 
@@ -40,63 +152,116 @@
     let meuNick = '';
     let posicoes = {};
     let muteEu = false;
-    let muteAmigos = false;
+    let usarProximidade = true;
+    let volumeGeral = 1.0;
     let mediaRecorder;
+    let streamGlobal;
 
-    async function conectar() {
-      meuNick = document.getElementById('nickInput').value.trim().toLowerCase();
-      if (!meuNick) return alert('Digite seu nick do Minecraft!');
+    async function entrarSala(modo) {
+      const nick = document.getElementById('nickInput').value.trim();
+      const sala = document.getElementById('salaInput').value.trim();
+      const senha = document.getElementById('senhaInput').value.trim();
+
+      if (!nick || !sala || !senha) return alert('Preencha Nick, Sala e Senha!');
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        document.getElementById('loginBox').style.display = 'none';
-        document.getElementById('painelBox').style.display = 'block';
-        socket.emit('entrar_sala', meuNick);
-
-        const btnFalar = document.getElementById('btnFalar');
-        
-        const iniciarFala = (e) => {
-          e.preventDefault();
-          if (muteEu) return;
-          btnFalar.classList.add('falando');
-          btnFalar.innerText = 'FALANDO...';
-          mediaRecorder = new MediaRecorder(stream);
-          mediaRecorder.ondataavailable = (ev) => {
-            if (ev.data.size > 0) socket.emit('audio', ev.data);
-          };
-          mediaRecorder.start(250);
-        };
-
-        const pararFala = (e) => {
-          e.preventDefault();
-          btnFalar.classList.remove('falando');
-          btnFalar.innerText = 'SEGURE PARA FALAR';
-          if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-        };
-
-        btnFalar.addEventListener('touchstart', iniciarFala);
-        btnFalar.addEventListener('touchend', pararFala);
-        btnFalar.addEventListener('mousedown', iniciarFala);
-        btnFalar.addEventListener('mouseup', pararFala);
-
+        streamGlobal = await navigator.mediaDevices.getUserMedia({ audio: true });
+        socket.emit('entrar_sala', { nick, sala, senha, modo });
       } catch (err) {
-        alert('Você precisa permitir o uso do microfone no navegador!');
+        alert('Permita o uso do microfone para continuar!');
       }
+    }
+
+    socket.on('erro_sala', (msg) => alert(msg));
+
+    socket.on('sala_conectada', ({ sala, nick }) => {
+      meuNick = nick.toLowerCase();
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('painelBox').style.display = 'block';
+      document.getElementById('tituloSala').innerText = '🔒 Sala: ' + sala;
+      configurarMicrofone();
+    });
+
+    function configurarMicrofone() {
+      const btnFalar = document.getElementById('btnFalar');
+
+      const iniciarFala = (e) => {
+        if (e) e.preventDefault();
+        if (muteEu || !streamGlobal) return;
+        btnFalar.classList.add('falando');
+        btnFalar.innerText = 'FALANDO...';
+        mediaRecorder = new MediaRecorder(streamGlobal);
+        mediaRecorder.ondataavailable = (ev) => {
+          if (ev.data.size > 0) socket.emit('audio', ev.data);
+        };
+        mediaRecorder.start(250);
+      };
+
+      const pararFala = (e) => {
+        if (e) e.preventDefault();
+        btnFalar.classList.remove('falando');
+        btnFalar.innerText = 'SEGURE PARA FALAR';
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+      };
+
+      btnFalar.addEventListener('touchstart', iniciarFala);
+      btnFalar.addEventListener('touchend', pararFala);
+      btnFalar.addEventListener('mousedown', iniciarFala);
+      btnFalar.addEventListener('mouseup', pararFala);
+
+      // Pontes para o APK Android (Bolha Flutuante) controlar o site
+      window.appToggleMute = () => toggleMuteEu();
+      window.appToggleProximidade = () => toggleProximidade();
+      window.appIniciarFala = () => iniciarFala();
+      window.appPararFala = () => pararFala();
+      window.appMudarVolume = (v) => { document.getElementById('volSlider').value = v; mudarVolume(v); };
+      window.appSairSala = () => sairSala();
     }
 
     function toggleMuteEu() {
       muteEu = !muteEu;
       const btn = document.getElementById('btnMuteEu');
-      btn.innerText = muteEu ? '🔇 Meu Mic: MUTADO' : '🎤 Meu Mic: ON';
+      btn.innerText = muteEu ? '🔇 Mic: OFF' : '🔊 Mic: ON';
       btn.classList.toggle('mutado', muteEu);
+      if (window.AndroidBridge) window.AndroidBridge.onMuteChanged(muteEu);
     }
 
-    function toggleMuteAmigos() {
-      muteAmigos = !muteAmigos;
-      const btn = document.getElementById('btnMuteAmigos');
-      btn.innerText = muteAmigos ? '🔇 Amigos: MUTADOS' : '🔊 Amigos: ON';
-      btn.classList.toggle('mutado', muteAmigos);
+    function toggleProximidade() {
+      usarProximidade = !usarProximidade;
+      const btn = document.getElementById('btnProximidade');
+      btn.innerText = usarProximidade ? '👂 Prox: ON' : '👂 Prox: OFF';
+      btn.classList.toggle('ativo', usarProximidade);
+      if (window.AndroidBridge) window.AndroidBridge.onProxChanged(usarProximidade);
     }
+
+    function mudarVolume(val) {
+      volumeGeral = parseFloat(val);
+      document.getElementById('volTexto').innerText = Math.round(volumeGeral * 100) + '%';
+    }
+
+    function sairSala() {
+      location.reload();
+    }
+
+    socket.on('lista_membros', (membros) => {
+      const box = document.getElementById('listaJogadores');
+      box.innerHTML = membros.map(m =>
+        `<div class="jogador-item" id="jog-${m.toLowerCase()}">
+          <span>🎮 ${m}</span>
+          <span class="falando-badge" id="badge-${m.toLowerCase()}"></span>
+        </div>`
+      ).join('');
+      if (window.AndroidBridge) window.AndroidBridge.onMembersUpdated(JSON.stringify(membros));
+    });
+
+    socket.on('jogador_falando', (nickLower) => {
+      const badge = document.getElementById('badge-' + nickLower);
+      if (badge) {
+        badge.innerText = '🔊 Falando';
+        clearTimeout(badge.timer);
+        badge.timer = setTimeout(() => { badge.innerText = ''; }, 1200);
+      }
+    });
 
     socket.on('atualizar_posicoes', (novasPosicoes) => {
       posicoes = novasPosicoes;
@@ -107,26 +272,25 @@
     });
 
     socket.on('audio_recebido', (dados) => {
-      if (muteAmigos) return;
-      
-      let volume = 1.0; // Volume padrão se ainda não tiver coordenadas
+      let volumeFinal = volumeGeral;
       const eu = posicoes[meuNick];
       const amigo = posicoes[dados.de];
 
-      // Calcula distância no Minecraft (até 30 blocos de alcance)
-      if (eu && amigo) {
+      if (usarProximidade && eu && amigo) {
         const dist = Math.hypot(eu.x - amigo.x, eu.y - amigo.y, eu.z - amigo.z);
-        if (dist > 30) return; // Muito longe, não ouve nada!
-        volume = Math.max(0, 1 - (dist / 30));
+        if (dist > 30) return; // Passou de 30 blocos, não ouve
+        volumeFinal = volumeGeral * Math.max(0, 1 - (dist / 30));
       }
+
+      if (volumeFinal <= 0.01) return;
 
       const blob = new Blob([dados.audio], { type: 'audio/webm; codecs=opus' });
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
-      audio.volume = volume;
+      audio.volume = volumeFinal;
       audio.play();
     });
   </script>
 </body>
-  </html>
-  
+</html>
+
